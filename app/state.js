@@ -10,7 +10,7 @@ export const state = {
   doors: new Map(),     // entrance node_id -> {name, building_id}, for the result box's door lines
 
   // the two ends and the mode
-  mode: "walk",        // a backend MODES key, from the radios (see loadMode in main.js)
+  mode: "walk",        // a backend MODES key, from the radios (see savedMode in panel.js)
   start: null,         // a place (see helpers/common.js), or null
   destination: null,   // a place (kind "building" | "poi" | "entrance"), or null
   offeredId: null,     // the "you're inside" building once [Pick a room] was pressed, until the start changes

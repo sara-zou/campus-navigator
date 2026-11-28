@@ -5,7 +5,7 @@
 import * as api from "./api.js";
 import { floorLabel, placeBuildingId } from "./helpers/common.js";
 import { focusChoices, initialFloor, layoutPointStyle, routeFloorFor, routeFloors, startFocusId, switcherFloors } from "./helpers/indoor.js";
-import { map, renderRouteLayers, textEl } from "./map-layers.js";
+import { map, placePopupBox, renderRouteLayers, textEl } from "./map-layers.js";
 import { showStatus } from "./panel.js";
 import { state } from "./state.js";
 
@@ -168,34 +168,14 @@ async function setFocus(id) {
   }
 }
 
-// Room popup, built from elements: name, floor, "Route here" / "Start here".
+// Room popup: name, building and floor, "Route here" / "Start here".
 function placePopup(point, floor) {
-  const box = document.createElement("div");
-  box.className = "entrance-popup";
-  const title = document.createElement("strong");
-  title.textContent = point.name;
-  const sub = document.createElement("div");
-  sub.textContent = `${state.buildings.get(state.focusId)?.name ?? state.focusId} · Floor ${floorLabel(floor)}`;
-  const buttons = document.createElement("div");
-  buttons.className = "entrance-popup-buttons";
-  const routeHere = document.createElement("button");
-  routeHere.type = "button";
-  routeHere.textContent = "Route here";
-  const room = { kind: "poi", id: point.poi_id, name: point.name, building_id: state.focusId, floor };
-  routeHere.addEventListener("click", () => {
-    map.closePopup();
-    handlers.onPick("to", room);
+  return placePopupBox({
+    title: point.name,
+    lines: [`${state.buildings.get(state.focusId)?.name ?? state.focusId} · Floor ${floorLabel(floor)}`],
+    place: { kind: "poi", id: point.poi_id, name: point.name, building_id: state.focusId, floor },
+    onPick: handlers.onPick,
   });
-  const startHere = document.createElement("button");
-  startHere.type = "button";
-  startHere.textContent = "Start here";
-  startHere.addEventListener("click", () => {
-    map.closePopup();
-    handlers.onPick("from", room);
-  });
-  buttons.append(routeHere, startHere);
-  box.append(title, sub, buttons);
-  return box;
 }
 
 function renderLayout() {

@@ -278,22 +278,22 @@ html, body {
   color: #9a3412;
 }
 
-.entrance-popup div {
+.place-popup div {
   color: #6b7280;
 }
 
-.entrance-popup .popup-warning {
+.place-popup .popup-warning {
   margin-top: 4px;
   color: #9a3412;
 }
 
-.entrance-popup-buttons {
+.place-popup-buttons {
   display: flex;
   gap: 6px;
   margin-top: 8px;
 }
 
-.entrance-popup-buttons button {
+.place-popup-buttons button {
   flex: 1;
   min-height: 32px;
   padding: 4px 10px;
@@ -305,7 +305,7 @@ html, body {
   cursor: pointer;
 }
 
-.entrance-popup-buttons button:first-child {
+.place-popup-buttons button:first-child {
   background: #6d28d9;
   color: #fff;
 }

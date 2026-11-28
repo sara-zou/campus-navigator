@@ -71,7 +71,7 @@ def test_swap(app: Page):
 
 
 def test_door_popup_route_here_and_start_here(app: Page):
-    popup = app.locator(".leaflet-popup .entrance-popup")
+    popup = app.locator(".leaflet-popup .place-popup")
     app.locator("path.door").nth(0).click()
     dest = popup.locator("strong").inner_text()
     popup.get_by_role("button", name="Route here").click()
@@ -87,7 +87,7 @@ def test_door_popup_route_here_and_start_here(app: Page):
 
 def test_room_dot_start_here(app: Page):
     pick(app, "#to-input", "Main Hall")  # opens Main Hall's floor plan, ground floor
-    popup = app.locator(".leaflet-popup .entrance-popup")
+    popup = app.locator(".leaflet-popup .place-popup")
     app.locator("path.room-dot").first.click()
     room = popup.locator("strong").inner_text()
     expect(popup).to_contain_text("Main Hall · Floor G")

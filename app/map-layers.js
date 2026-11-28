@@ -77,47 +77,56 @@ export function drawBuildings(buildings) {
   }
 }
 
-// Door popup, built from elements (never an HTML string): name, building (and floor, off the ground),
-// accessibility, a wheelchair-mode warning, "Route here" / "Start here". Built when it opens, so it
-// follows the current mode.
+// A place's popup (doors here, rooms in floor-view.js), built from elements, never an HTML string: the
+// title, grey lines (null skipped), an optional warning, then "Route here" / "Start here", which close
+// the popup and hand the place to onPick(role, place).
+export function placePopupBox({ title, lines, warning = null, place, onPick }) {
+  const box = document.createElement("div");
+  box.className = "place-popup";
+  const strong = document.createElement("strong");
+  strong.textContent = title;
+  box.append(strong);
+  for (const line of lines) {
+    if (!line) continue;
+    const div = document.createElement("div");
+    div.textContent = line;
+    box.append(div);
+  }
+  if (warning) {
+    const div = document.createElement("div");
+    div.className = "popup-warning";
+    div.textContent = warning;
+    box.append(div);
+  }
+  const buttons = document.createElement("div");
+  buttons.className = "place-popup-buttons";
+  for (const [label, role] of [["Route here", "to"], ["Start here", "from"]]) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = label;
+    button.addEventListener("click", () => {
+      map.closePopup();
+      onPick(role, place);
+    });
+    buttons.append(button);
+  }
+  box.append(buttons);
+  return box;
+}
+
+// Door popup: name, building (and floor, off the ground), accessibility, a wheelchair-mode warning.
+// Built when it opens, so it follows the current mode. "Start here" is from_entrance: it starts at the
+// door node itself, no snapping.
 function entrancePopup(building, entrance) {
   const label = entrance.name ?? `Entrance of ${building.name}`;
   const details = doorDetails(entrance, state.mode);
-  const box = document.createElement("div");
-  box.className = "entrance-popup";
-  const title = document.createElement("strong");
-  title.textContent = label;
-  const sub = document.createElement("div");
-  sub.textContent = details.floor ? `${building.name} · ${details.floor}` : building.name;
-  const access = document.createElement("div");
-  access.textContent = details.access;
-  box.append(title, sub, access);
-  if (details.warning) {
-    const warning = document.createElement("div");
-    warning.className = "popup-warning";
-    warning.textContent = details.warning;
-    box.append(warning);
-  }
-  const buttons = document.createElement("div");
-  buttons.className = "entrance-popup-buttons";
-  const routeHere = document.createElement("button");
-  routeHere.type = "button";
-  routeHere.textContent = "Route here";
-  const door = { kind: "entrance", id: entrance.node_id, name: label, building_id: building.id };
-  routeHere.addEventListener("click", () => {
-    map.closePopup();
-    handlers.onPick("to", door);
+  return placePopupBox({
+    title: label,
+    lines: [details.floor ? `${building.name} · ${details.floor}` : building.name, details.access],
+    warning: details.warning,
+    place: { kind: "entrance", id: entrance.node_id, name: label, building_id: building.id },
+    onPick: handlers.onPick,
   });
-  const startHere = document.createElement("button");
-  startHere.type = "button";
-  startHere.textContent = "Start here";
-  startHere.addEventListener("click", () => {
-    map.closePopup();
-    handlers.onPick("from", door); // from_entrance: starts at the door node itself, no snapping
-  });
-  buttons.append(routeHere, startHere);
-  box.append(buttons);
-  return box;
 }
 
 function layerId(id) {
