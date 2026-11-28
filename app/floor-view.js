@@ -88,8 +88,10 @@ function renderFocusSwitch(ids) {
 
 const layoutLayer = L.layerGroup().addTo(map);
 const LAYOUT_SEGMENT_STYLE = { pane: "layout", color: "#6b7280", weight: 2, opacity: 0.8, interactive: false };
+// className: a hook for the end-to-end tests (server/tests_e2e); no style uses it.
 const LAYOUT_PLACE_STYLE = {
   pane: "layout", radius: 4, color: "#fff", weight: 1, fillColor: "#475569", fillOpacity: 1, bubblingMouseEvents: false,
+  className: "room-dot",
 };
 
 const layoutCache = new Map(); // building id -> /indoor response, for the current campus

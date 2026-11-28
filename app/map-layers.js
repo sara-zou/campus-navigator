@@ -34,8 +34,10 @@ export function textEl(text) {
 const BUILDING_STYLE = { color: "#2563eb", weight: 2, fillOpacity: 0.15 };
 const NO_ENTRANCE_STYLE = { color: "#6b7280", weight: 1, dashArray: "4 4", fillOpacity: 0.08 };
 // bubblingMouseEvents: false keeps a click on a door from also reaching the map (which would move the start).
+// className: a hook for the end-to-end tests (server/tests_e2e); no style uses it.
 const ENTRANCE_STYLE = {
   radius: 5, color: "#fff", weight: 1.5, fillColor: "#dc2626", fillOpacity: 1, bubblingMouseEvents: false,
+  className: "door",
 };
 // A door not known to be wheelchair-accessible (false or unknown): a hollow red ring.
 const STEPPED_ENTRANCE_STYLE = { ...ENTRANCE_STYLE, color: "#dc2626", weight: 2.5, fillColor: "#fff" };
