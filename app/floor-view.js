@@ -108,7 +108,7 @@ export function updateFocusChoices() {
   else renderFloorControl(floorsInView());
 }
 
-// Which end the focused building is: its route floor is the route's first indoor floor ("start") or last.
+// Which end the focused building is, for routeFloorFor and preferredFloor.
 function focusEnd() {
   return state.focusId !== null && state.focusId === startFocusId(state.start, state.offeredId) ? "start" : "end";
 }
@@ -129,7 +129,7 @@ export function refreshFloorView() {
   if (!floors.includes(state.viewedFloor)) {
     const room = preferredFloor();
     const roomFloor = state.route === null && floors.includes(room) ? room : null;
-    state.viewedFloor = roomFloor ?? (floors.length > 0 ? initialFloor(state.focusLayout?.floors ?? [], state.route, focusEnd()) : null);
+    state.viewedFloor = roomFloor ?? (floors.length > 0 ? initialFloor(state.focusLayout?.floors ?? [], state.route, focusEnd(), state.focusId) : null);
   }
   renderLayout();
   if (state.route !== null) renderRouteLayers();
@@ -205,10 +205,10 @@ function renderLayout() {
   }
 }
 
-// A route just arrived (state.route is set): show the focused building's part of it, the start's first
-// indoor floor or the destination's last. An outdoor route keeps the floor.
+// A route just arrived (state.route is set): show the focused building's part of it (routeFloorFor). A
+// route that never goes inside that building keeps the floor.
 export function showRouteFloor(res) {
-  state.viewedFloor = routeFloorFor(res, focusEnd()) ?? state.viewedFloor;
+  state.viewedFloor = routeFloorFor(res, focusEnd(), state.focusId) ?? state.viewedFloor;
   refreshFloorView();
 }
 

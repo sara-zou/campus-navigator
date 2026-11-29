@@ -23,6 +23,13 @@ class Node:
     accessible: bool | None = None  # read for entrances only: is the door wheelchair-accessible? None = unknown
     indoor: bool = False     # inside a building or enclosed space; snapping uses only edges with both ends outdoor
 
+    @property
+    def interior(self):
+        """Part of a mapped interior: indoor and not an entrance. A door marked indoor (it opens into an
+        atrium or tunnel) is still a door: only snapping treats it as indoors, so it never makes a
+        building look like it has an indoor map, and its POI stays in the outdoor search."""
+        return self.indoor and self.type != "entrance"
+
 
 @dataclass(frozen=True)
 class Edge:

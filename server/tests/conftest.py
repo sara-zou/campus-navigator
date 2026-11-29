@@ -49,6 +49,12 @@ def broken_campus(tmp_path):
     return make
 
 
+def atrium_door(rows):
+    """broken_campus edit for tiny-campus's nodes.csv: add the indoor column, with door eA1 indoor=True
+    (it opens into an atrium) and every other node outdoor. bA still has no mapped interior."""
+    return [rows[0] + ["indoor"]] + [r + ["True" if r[0] == "eA1" else "False"] for r in rows[1:]]
+
+
 def copy_campus(src, dest_root, campus_id):
     """Copy a campus folder under a new id, rewriting nodes.csv's campus_id to match."""
     dest = dest_root / campus_id

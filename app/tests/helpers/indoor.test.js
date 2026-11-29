@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { classifySegments, defaultFloor, describeFloors, describeRoomResult, focusChoices, indoorBuildingAt, initialFloor, lastIndoorFloor, layoutPointStyle, moveBadge, pointInGeometry, routeFloorFor, routeFloors, routeRuns, segmentVisible, startFocusId, switcherFloors, verticalMoves } from "../../helpers/indoor.js";
+import { classifySegments, defaultFloor, describeFloors, describeRoomResult, focusChoices, indoorBuildingAt, initialFloor, layoutPointStyle, moveBadge, pointInGeometry, routeFloorFor, routeFloors, routeRuns, segmentVisible, startFocusId, switcherFloors, verticalMoves } from "../../helpers/indoor.js";
 
 const POINT = { kind: "point", lat: 1, lon: 2, name: "Point on map" };
 const HALL = { kind: "building", id: "hall", name: "Main Hall" };
@@ -12,6 +12,15 @@ const INDOOR_ROUTE = {
   floors: [0, 0, 0, 0, 1, 1, 1],
   indoor: [false, false, true, true, true, true, true],
   floor_changes: [{ index: 3, from_floor: 0, to_floor: 1, edge_type: "steps" }],
+  building_id: "hq",
+};
+// From a floor-1 room in lab out its hill door (floor 1, outdoors) to hall's door: never inside hall.
+const LAB_TO_HALL = {
+  coords: [[0, 0], [1, 0], [2, 0], [3, 0]],
+  floors: [1, 1, 1, 0],
+  indoor: [true, true, false, false],
+  floor_changes: [{ index: 2, from_floor: 1, to_floor: 0, edge_type: "connector" }],
+  building_id: "hall",
 };
 const OUTDOOR_ROUTE = { coords: [[0, 0], [1, 0]], floors: [0, 0], indoor: [false, false], floor_changes: [] };
 
@@ -151,27 +160,30 @@ test("switcherFloors merges the building's and the route's floors, top first", (
   assert.deepEqual(switcherFloors([], []), []);
 });
 
-test("lastIndoorFloor and routeFloorFor", () => {
-  assert.equal(lastIndoorFloor(INDOOR_ROUTE), 1);
-  assert.equal(lastIndoorFloor(OUTDOOR_ROUTE), null);
-  const outAgain = { ...INDOOR_ROUTE, indoor: [false, true, true, false, false, false, false] };
-  assert.equal(lastIndoorFloor(outAgain), 0);
-  assert.equal(routeFloorFor(INDOOR_ROUTE, "start"), 0);
-  assert.equal(routeFloorFor(INDOOR_ROUTE, "end"), 1);
+test("routeFloorFor: only where the route is inside that end's building", () => {
+  assert.equal(routeFloorFor(INDOOR_ROUTE, "end", "hq"), 1);       // a room destination
+  assert.equal(routeFloorFor(INDOOR_ROUTE, "end", "lib"), null);   // another building
+  assert.equal(routeFloorFor(INDOOR_ROUTE, "start", "hq"), 1);     // point start in hq ([Pick a room]), ends in hq
+  assert.equal(routeFloorFor(LAB_TO_HALL, "start", "lab"), 1);     // a room start
+  assert.equal(routeFloorFor(LAB_TO_HALL, "end", "hall"), null);   // ends at hall's door, outdoors
+  assert.equal(routeFloorFor({ ...LAB_TO_HALL, indoor: [false, false, false, false] }, "start", "lab"), null);
+  assert.equal(routeFloorFor(OUTDOOR_ROUTE, "end", null), null);
 });
 
-test("initialFloor for the destination's building uses the route's last indoor floor", () => {
-  assert.equal(initialFloor([0, 1], INDOOR_ROUTE, "end"), 1);
-  assert.equal(initialFloor([0, 1], OUTDOOR_ROUTE, "end"), 0);
+test("initialFloor for the destination's building: the route's floor only if it ends inside", () => {
+  assert.equal(initialFloor([0, 1], INDOOR_ROUTE, "end", "hq"), 1);
+  assert.equal(initialFloor([-1, 0, 1, 2], LAB_TO_HALL, "end", "hall"), 0);   // not lab's exit floor 1
+  assert.equal(initialFloor([0, 1], OUTDOOR_ROUTE, "end", "hall"), 0);
 });
 
-test("initialFloor prefers the route's first indoor floor, else the building's ground floor", () => {
-  assert.equal(initialFloor([-1, 0, 1, 2], INDOOR_ROUTE), 0);
+test("initialFloor: the building's ground floor when the route isn't inside it", () => {
+  assert.equal(initialFloor([-1, 0, 1, 2], INDOOR_ROUTE, "start", "lab"), 0);
   assert.equal(initialFloor([-1, 0, 1, 2], null), 0);
   assert.equal(initialFloor([1, 2, 3], null), 1);         // no floor 0: lowest above ground
   assert.equal(initialFloor([-2, -1], null), -1);         // all basement: the top one
   assert.equal(initialFloor([0, 1], OUTDOOR_ROUTE), 0);   // an outdoor route doesn't pick a floor
   assert.equal(initialFloor([], null), null);
+  assert.equal(initialFloor([], INDOOR_ROUTE), 0);        // no building plan: the route's first indoor floor
 });
 
 test("layoutPointStyle", () => {

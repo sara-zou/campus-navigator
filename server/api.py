@@ -29,8 +29,8 @@ def resolve_data_root(data_root=None):
 
 
 def campus_bounds(campus):
-    """[[south, west], [north, east]] over the campus's latlon nodes (Leaflet fitBounds order), or None."""
-    points = [(n.x_or_lat, n.y_or_lon) for n in campus.nodes.values() if n.coord_system == "latlon"]
+    """[[south, west], [north, east]] over the campus's nodes (Leaflet fitBounds order), or None if it has none."""
+    points = [(n.x_or_lat, n.y_or_lon) for n in campus.nodes.values()]
     if not points:
         return None
     lats, lons = zip(*points)
@@ -40,11 +40,12 @@ def campus_bounds(campus):
 def building_summaries(campus):
     """Every building with its GeoJSON geometry ([lon, lat]), entrances (lat/lon) and indoor floors, sorted by id.
 
-    `floors` is the sorted distinct floors of the building's indoor nodes; [] means no indoor map.
+    `floors` is the sorted distinct floors of the building's interior nodes (indoor, not doors); [] means
+    no indoor map.
     """
     indoor_floors = {}
     for n in campus.nodes.values():
-        if n.indoor and n.building_id is not None:
+        if n.interior and n.building_id is not None:
             indoor_floors.setdefault(n.building_id, set()).add(n.floor)
     out = []
     for bid in sorted(campus.buildings):
@@ -82,7 +83,6 @@ def create_app(data_root=None):
     layouts = {cid: {bid: layout_summary(c, bid) for bid in c.buildings} for cid, c in campuses.items()}
 
     app = FastAPI(title="Campus Navigator")
-    app.state.campuses = campuses
 
     def get_campus(campus_id: str):
         """Path-param dependency: the campus id, 404 if unknown (case-sensitive)."""

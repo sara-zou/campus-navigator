@@ -46,21 +46,22 @@ export function routeFloors(res) {
   return [...floors].sort((a, b) => b - a);
 }
 
-// The floor shown when a route arrives: where its indoor part starts (null if it has none).
+// Where the route's indoor part starts (null if it has none).
 export function defaultFloor(res) {
   const i = res.indoor.indexOf(true);
   return i < 0 ? null : res.floors[i];
 }
 
-// Where its indoor part ends (null if it has none): the destination building's floor in the floor view.
-export function lastIndoorFloor(res) {
-  const i = res.indoor.lastIndexOf(true);
-  return i < 0 ? null : res.floors[i];
-}
-
-// The floor the route shows for one end's building: "start" -> its first indoor floor, "end" -> its last.
-export function routeFloorFor(res, end) {
-  return end === "end" ? lastIndoorFloor(res) : defaultFloor(res);
+// The route's floor inside one end's building (buildingId), or null if the route isn't inside it there:
+//   "start"  the first point, if it's indoors (a room start)
+//   either   the last point, if it's indoors and in buildingId (a room destination, or a point start in the
+//            same building after [Pick a room])
+// A route to a building ends at its door, outdoors; a point start snaps outdoors. Neither enters that
+// building, so its floor view keeps its own initial floor instead of another building's.
+export function routeFloorFor(res, end, buildingId) {
+  if (end === "start" && res.indoor[0]) return res.floors[0];
+  const last = res.coords.length - 1;
+  return buildingId !== null && buildingId === res.building_id && res.indoor[last] ? res.floors[last] : null;
 }
 
 function verticalKind(change) {
@@ -103,13 +104,13 @@ export function switcherFloors(buildingFloors, routeFloorList) {
   return [...new Set([...buildingFloors, ...routeFloorList])].sort((a, b) => b - a);
 }
 
-// The floor shown when the view opens: the route's floor for this end ("start": its first indoor floor,
-// "end": its last) if it has one, else the building's ground floor (its lowest floor at or above 0), else
-// its top floor (a building that is all basement).
-export function initialFloor(buildingFloors, route, end = "start") {
-  const fromRoute = route ? routeFloorFor(route, end) : null;
+// The floor shown when the view opens: the route's floor in this end's building (routeFloorFor) if it has
+// one, else the building's ground floor (its lowest floor at or above 0), else its top floor (a building
+// that is all basement). With no building plan, the route's first indoor floor (e.g. a tunnel).
+export function initialFloor(buildingFloors, route, end = "start", buildingId = null) {
+  const fromRoute = route ? routeFloorFor(route, end, buildingId) : null;
   if (fromRoute !== null) return fromRoute;
-  if (buildingFloors.length === 0) return null;
+  if (buildingFloors.length === 0) return route ? defaultFloor(route) : null;
   const aboveGround = buildingFloors.filter((f) => f >= 0);
   return aboveGround.length > 0 ? Math.min(...aboveGround) : Math.max(...buildingFloors);
 }

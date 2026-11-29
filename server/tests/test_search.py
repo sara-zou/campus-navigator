@@ -3,7 +3,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from conftest import INDOOR_FIXTURE
+from conftest import INDOOR_FIXTURE, atrium_door
 from loader import load_campus
 from models import POI, Building
 from query import SearchResult, search
@@ -19,7 +19,7 @@ def fake_campus(buildings=(), pois=()):
     return SimpleNamespace(
         buildings={i: Building(i, n, {}) for i, n in buildings},
         pois={p[0]: poi(*p) for p in pois},
-        nodes={"n": SimpleNamespace(indoor=False, building_id=None)},  # every POI sits on outdoor node "n"
+        nodes={"n": SimpleNamespace(interior=False, building_id=None)},  # every POI sits on outdoor node "n"
     )
 
 
@@ -196,3 +196,9 @@ def test_poi_floor_shown_as_is_not_nodes(broken_campus):
     c = load_campus(broken_campus("pois.csv", lambda rows: rows + [extra], fixture=INDOOR_FIXTURE))
     (r,) = search(c, "restroom", building="hq")
     assert r.floor == 3
+
+
+def test_indoor_door_poi_stays_in_outdoor_search(broken_campus):
+    # a door marked indoor (into an atrium) is still a door: its POI folds into its building
+    c = load_campus(broken_campus("nodes.csv", atrium_door))
+    assert [(r.kind, r.id) for r in search(c, "south")] == [("building", "bA")]

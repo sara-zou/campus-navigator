@@ -37,7 +37,7 @@ def slugify(text: str) -> str:
 def load_existing_buildings(path: Path) -> dict:
     buildings = {}
     if not path.exists():
-        print(f"no existing buildings path found.")
+        print("no existing buildings path found.")
         return buildings
     with open(path, newline="") as f:
         for row in csv.DictReader(f):

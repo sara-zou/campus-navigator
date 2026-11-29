@@ -6,7 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from api import DATA_ENV_VAR, DEFAULT_DATA_ROOT, create_app, resolve_data_root
-from conftest import copy_campus
+from conftest import atrium_door, copy_campus
 from loader import LoadError
 
 
@@ -123,6 +123,12 @@ def test_buildings_entrance_without_poi_has_null_name(broken_campus):
     campus_dir = broken_campus("pois.csv", lambda rows: [r for r in rows if r[0] != "poi_eA1"])
     bA = next(b for b in get(campus_dir.parent, "/campuses/tiny-campus/buildings").json() if b["id"] == "bA")
     assert {e["node_id"]: e["name"] for e in bA["entrances"]} == {"eA1": None, "eA2": "Building A (North Entrance)"}
+
+
+def test_buildings_indoor_door_alone_has_no_floors(broken_campus):
+    campus_dir = broken_campus("nodes.csv", atrium_door)
+    bA = next(b for b in get(campus_dir.parent, "/campuses/tiny-campus/buildings").json() if b["id"] == "bA")
+    assert bA["floors"] == []
 
 
 def test_buildings_per_campus_url(tmp_path, tiny_campus):

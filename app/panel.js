@@ -79,7 +79,7 @@ export function updateInsidePrompt() {
   }
 }
 
-// --- campus picker: the choice is kept in the URL as ?campus=<id> (see main.js) ---
+// --- campus picker: the choice is kept in the URL as ?campus=<id> (see controller.js) ---
 
 const campusSelect = document.getElementById("campus-select");
 

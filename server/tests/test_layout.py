@@ -1,7 +1,7 @@
 """Query layer: building_layout()."""
 import pytest
 
-from conftest import INDOOR_FIXTURE
+from conftest import INDOOR_FIXTURE, atrium_door
 from loader import load_campus
 from query import building_layout
 
@@ -48,3 +48,8 @@ def test_layout_building_without_interior(campus):
 def test_layout_unknown_building_raises(campus):
     with pytest.raises(KeyError):
         building_layout(campus, "nope")
+
+
+def test_indoor_door_alone_is_no_interior(broken_campus):
+    c = load_campus(broken_campus("nodes.csv", atrium_door))
+    assert building_layout(c, "bA").floors == ()

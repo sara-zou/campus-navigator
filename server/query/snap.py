@@ -36,10 +36,10 @@ def snap(campus, lat, lon, cost_fn=None, max_m=SNAP_MAX_M):
     Only outdoor edges count (both ends indoor=False): GPS has no floor and is unreliable
     indoors, so an indoor snap could pick the wrong floor. Indoor starts are picked nodes
     instead (route's from_poi / from_entrance). With cost_fn, only edges passable (from
-    either end) in that mode count, so a wheelchair start never lands on a steps edge. Mid-edge, every parallel edge
-    between the chosen pair is split at that point into two halves around a
-    temporary START node, keeping edge_type and accessible so cost functions still
-    apply. Invalid lat/lon raises ValueError.
+    either end) in that mode count, so a wheelchair start never lands on a steps edge.
+    Mid-edge, every parallel edge between the chosen pair is split at that point into two
+    halves around a temporary START node, keeping edge_type and accessible so cost
+    functions still apply. Invalid lat/lon raises ValueError.
     """
     if not (math.isfinite(lat) and math.isfinite(lon) and -90 <= lat <= 90 and -180 <= lon <= 180):
         raise ValueError(f"invalid lat/lon: {lat}, {lon}")
@@ -62,7 +62,7 @@ def snap(campus, lat, lon, cost_fn=None, max_m=SNAP_MAX_M):
                 continue
             u, v = sorted((n1, n2))
             a, b = campus.nodes[u], campus.nodes[v]
-            if a.coord_system != "latlon" or b.coord_system != "latlon" or a.indoor or b.indoor:
+            if a.indoor or b.indoor:
                 continue
             (ax, ay), (bx, by) = to_xy(a), to_xy(b)
             t, q = _project_origin(ax, ay, bx, by)

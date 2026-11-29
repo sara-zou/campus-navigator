@@ -19,7 +19,7 @@ export function formatDuration(s) {
 
 // --- floors ---
 
-// 0 is G, -1 is B1, 1 is 1. A floors.csv with real names is decided in step 6c.
+// 0 is G, -1 is B1, 1 is 1. Real floor names (an optional floors.csv) are deferred.
 export function floorLabel(n) {
   if (n === 0) return "G";
   return n < 0 ? `B${-n}` : String(n);

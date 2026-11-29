@@ -23,8 +23,8 @@ class SearchResult:
 def search(campus, q, limit=DEFAULT_SEARCH_LIMIT, building=None):
     """Matches for q, best first, at most `limit`.
 
-    Without `building` (the outdoor search): buildings and POIs on outdoor nodes. POIs on
-    indoor nodes (rooms) are left out, so they never flood campus-wide results.
+    Without `building` (the outdoor search): buildings and POIs on outdoor nodes and doors. POIs
+    on interior nodes (rooms; see Node.interior) are left out, so they never flood campus-wide results.
     With `building`: only POIs in that building (see poi_building), indoor or not, doors
     included and not folded. An unknown building raises KeyError (caller bug).
 
@@ -62,7 +62,7 @@ def search(campus, q, limit=DEFAULT_SEARCH_LIMIT, building=None):
 
     for p in campus.pois.values():
         if building is None:
-            if campus.nodes[p.node_id].indoor:
+            if campus.nodes[p.node_id].interior:
                 continue
         elif poi_building(campus, p) != building:
             continue

@@ -196,8 +196,7 @@ def load_nodes(campus_dir, buildings):
         coord_system = check_one_of(r["coord_system"], COORD_SYSTEMS, file, row, "coord_system")
         x = to_float(r["x_or_lat"], file, row, "x_or_lat")
         y = to_float(r["y_or_lon"], file, row, "y_or_lon")
-        if coord_system == "latlon":
-            check_latlon(x, y, file, row, "x_or_lat/y_or_lon")
+        check_latlon(x, y, file, row, "x_or_lat/y_or_lon")  # latlon is the only coord_system
 
         node_type = require(r["type"], file, row, "type")
         if node_type == "entrance":
@@ -316,7 +315,7 @@ def distance_to_bbox_m(lat, lon, box):
 def check_cross_file(buildings, nodes):
     # Lat/lon swap: a swapped file lands thousands of km away, so a generous
     # limit catches it without rejecting satellite buildings.
-    node_latlons = [(n.x_or_lat, n.y_or_lon) for n in nodes.values() if n.coord_system == "latlon"]
+    node_latlons = [(n.x_or_lat, n.y_or_lon) for n in nodes.values()]
     if node_latlons:
         node_box = bbox(node_latlons)
         for building in buildings.values():
@@ -329,7 +328,7 @@ def check_cross_file(buildings, nodes):
     # building) and badly georeferenced indoor data (a converter's wrong origin or rotation).
     building_boxes = {}
     for node in nodes.values():
-        if node.building_id is None or node.coord_system != "latlon":
+        if node.building_id is None:
             continue
         if node.building_id not in building_boxes:
             building_boxes[node.building_id] = bbox(geometry_latlons(buildings[node.building_id].geometry))
