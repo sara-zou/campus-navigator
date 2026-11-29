@@ -1,12 +1,14 @@
 """
 Normalize the filtered raw OSM walk graph (sidewalks.graphml) into the
-project schema: appends waypoint rows to the existing nodes.csv, and writes
-a new edges.csv. Filtering/collapsing logic lives in osm_graph.py, shared
-with snap_entrances.py.
+project schema: rewrites the waypoint rows of nodes.csv, and writes a new
+edges.csv. Filtering/collapsing logic lives in osm_graph.py, shared with
+snap_entrances.py.
 
-Idempotent: running this twice will not duplicate waypoint rows in
-nodes.csv (it skips any waypoint_<osmid> already present). edges.csv is
-fully regenerated each run.
+Idempotent: every waypoint_* row in nodes.csv is replaced from the current
+graph each run (so waypoints osmnx no longer has, or that moved in OSM, never
+go stale); other rows (entrances) are kept as-is. That also drops the
+waypoint_split_* rows, so run snap_entrances.py afterwards, as the pipeline
+order already does. edges.csv is fully regenerated each run.
 """
 
 import csv
@@ -21,26 +23,22 @@ NODES_FIELDNAMES = ["node_id", "campus_id", "building_id", "floor", "coord_syste
 EDGES_FIELDNAMES = ["from_node", "to_node", "cost", "cost_unit", "edge_type", "accessible"]
 
 
+def replace_waypoint_rows(existing_rows, waypoint_rows):
+    """Keep every non-waypoint row (entrances) in its order, then the new waypoint rows.
+    All waypoint_* rows are dropped, waypoint_split_* included (snap_entrances.py rebuilds those)."""
+    kept = [row for row in existing_rows if not row["node_id"].startswith("waypoint_")]
+    return kept + list(waypoint_rows)
+
+
 def main():
     G, kept_edges, surviving_node_ids = load_filtered_graph()
 
-    # --- nodes.csv: append new waypoint rows (idempotent) ---
-    # Append-only: a waypoint already written here never gets pruned later,
-    # even if EXCLUDED_HIGHWAY_TYPES changes and a rerun would now exclude it.
-    # Only edges.csv (rewritten in full each run) reflects filter changes.
-    if NODES_CSV.exists():
-        with open(NODES_CSV, newline="") as f:
-            already_present = {row["node_id"] for row in csv.DictReader(f) if row["node_id"].startswith("waypoint_")}
-    else:
-        already_present = set()
-    new_node_rows = []
+    # --- nodes.csv: replace every waypoint row (idempotent) ---
+    waypoint_rows = []
     for n in surviving_node_ids:
-        node_id = waypoint_id(n)
-        if node_id in already_present:
-            continue
         attrs = G.nodes[n]
-        new_node_rows.append({
-            "node_id": node_id,
+        waypoint_rows.append({
+            "node_id": waypoint_id(n),
             "campus_id": CAMPUS_ID,
             "building_id": "",
             "floor": 0,
@@ -51,13 +49,17 @@ def main():
             "accessible": "",  # read for entrances only
         })
 
-    with open(NODES_CSV, "a", newline="") as f:
+    with open(NODES_CSV, newline="") as f:
+        existing_rows = list(csv.DictReader(f))
+    rows = replace_waypoint_rows(existing_rows, waypoint_rows)
+    with open(NODES_CSV, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=NODES_FIELDNAMES)
-        for row in new_node_rows:
-            writer.writerow(row)
+        writer.writeheader()
+        writer.writerows(rows)
 
-    print(f"Appended {len(new_node_rows)} new waypoint rows to {NODES_CSV}")
-    print(f"Skipped {len(surviving_node_ids) - len(new_node_rows)} waypoints already present")
+    kept = len(rows) - len(waypoint_rows)
+    print(f"Wrote {len(waypoint_rows)} waypoint rows to {NODES_CSV} (kept {kept} other rows, "
+          f"dropped {len(existing_rows) - kept} old waypoint rows)")
 
     # --- edges.csv: fully regenerated each run ---
     edge_rows = []

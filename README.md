@@ -147,7 +147,7 @@ Northeastern's data was produced by the scripts in `data-prep/scripts/northeaste
 
 ## Data sources
 
-- Sidewalk and footpath network: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL), fetched with [OSMnx](https://github.com/gboeing/osmnx).
+- Sidewalk and footpath network: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors, available under the Open Database License (ODbL), fetched with [OSMnx](https://github.com/gboeing/osmnx) (walkable ways plus shared-use paths; last fetched November 2026).
 - Northeastern accessible entrances and building outlines: Northeastern University's public ArcGIS FeatureServer (org `S8KZ4xiwVgqpYP63`), from the layers `AccessibleEntrance` (82 points) and `Boston_Buildings_(Internal)_view` (114 polygons, filtered to the 104 Boston-campus buildings with `Site_ID == "BO"`). Downloaded as GeoJSON in October 2026. This data belongs to Northeastern.
 - Indoor floor plans in `demo-university` and `northeastern-boston-demo` are generated mock data, not real buildings' interiors.
 - Map display: [Leaflet](https://leafletjs.com/), with OpenStreetMap tiles.

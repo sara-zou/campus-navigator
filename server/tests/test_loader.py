@@ -291,7 +291,7 @@ def test_load_nodes_rejects(broken_campus, line, col, value, message):
 def test_load_nodes_real_northeastern():
     campus_dir = REAL_DATA / "northeastern-boston"
     nodes, entrances = load_nodes(campus_dir, load_buildings(campus_dir))
-    assert len(nodes) == 2060
+    assert len(nodes) == 2092
     assert sum(len(ids) for ids in entrances.values()) == 82
     assert len(entrances) == 59
     # the source layer is accessible entrances only, so every door is True and nothing else is set
@@ -441,7 +441,7 @@ def test_load_edges_real_northeastern():
     campus_dir = REAL_DATA / "northeastern-boston"
     nodes, _ = load_nodes(campus_dir, load_buildings(campus_dir))
     adjacency = load_edges(campus_dir, nodes)
-    assert sum(len(v) for v in adjacency.values()) == 2 * 2727
+    assert sum(len(v) for v in adjacency.values()) == 2 * 2792
 
 
 # --- load_pois ---
@@ -685,7 +685,7 @@ def test_load_all_missing_root_raises(tmp_path):
 
 def test_load_all_real_data():
     campus = load_all(REAL_DATA)["northeastern-boston"]
-    assert (len(campus.buildings), len(campus.nodes), len(campus.pois)) == (104, 2060, 82)
+    assert (len(campus.buildings), len(campus.nodes), len(campus.pois)) == (104, 2092, 82)
     assert len(campus.entrances_by_building) == 59
-    assert sum(len(v) for v in campus.adjacency.values()) == 2 * 2727
+    assert sum(len(v) for v in campus.adjacency.values()) == 2 * 2792
     assert campus.nodes["entrance_ff41500c-c189-48c6-9e53-7bed42cce8af"].building_id == "sn"
