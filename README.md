@@ -2,9 +2,7 @@
 
 Campus navigation that routes you to a building's **entrance**, not just the building, and on inside to the room.
 
-<!-- TODO: live demo link once hosted
-**Live demo:** https://app.example.com
--->
+[**Live demo**](https://campus-navigator-a94m.onrender.com/?campus=northeastern-boston-demo)
 
 Map apps usually route you to a building as a single point. On a campus, a building can have five or more doors, and only some of them are accessible. Campus Navigator models each entrance as its own routable point and picks the best door for how you're travelling: walking, or wheelchair-accessible paths only. Buildings with an indoor map continue the route inside, floor by floor, using stairs or elevators.
 
